@@ -1,0 +1,16 @@
+.env
+.env.backup
+.env.production
+backend/.env
+frontend/.env
+node_modules/
+vendor/
+backend/vendor/
+backend/public/storage
+backend/public/hot
+backend/public/build
+*.log
+backend/storage/logs/*.log
+.DS_Store
+Thumbs.db
+*.zip

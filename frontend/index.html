@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlipPlay — Platform Streaming & Konten Kreator</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f97316'/%3E%3Cpolygon points='24,18 48,32 24,46' fill='%230b0f19'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="hero-eyebrow">● FlipPlay Modul 6</span>
+        <h1>Jelajahi Karya Terbaik Kreator Indonesia</h1>
+        <p>
+          Platform media terintegrasi REST API Laravel, autentikasi JWT,
+          manajemen role, dan unggah cover via FormData.
+        </p>
+      </div>
+      <div class="hero-actions" id="hero-actions"></div>
+    </section>
+
+    <section aria-label="Filter dan pencarian konten">
+      <div class="toolbar">
+        <div class="category-pills" id="category-pills">
+          <button type="button" class="pill active" data-category="">Semua</button>
+          <button type="button" class="pill" data-category="Video Pendek">Video Pendek</button>
+          <button type="button" class="pill" data-category="Podcast">Podcast</button>
+          <button type="button" class="pill" data-category="Tutorial">Tutorial</button>
+          <button type="button" class="pill" data-category="Musik">Musik</button>
+          <button type="button" class="pill" data-category="Dokumenter">Dokumenter</button>
+          <button type="button" class="pill" data-category="Gaming">Gaming</button>
+        </div>
+
+        <form id="search-form" class="search-form" role="search">
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Cari judul atau deskripsi..."
+            aria-label="Cari konten"
+          >
+          <button type="submit" class="btn btn-outline btn-sm">Cari</button>
+        </form>
+      </div>
+    </section>
+
+    <div id="status-message" class="alert alert-info hidden" role="status"></div>
+    <div id="content-list" class="content-grid" aria-live="polite"></div>
+    <div id="pagination" class="pagination" aria-label="Navigasi halaman"></div>
+  </main>
+
+  <!-- Modal Detail Konten -->
+  <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="detail-title">Detail Konten</h2>
+        <button type="button" class="modal-close" id="detail-close-btn" aria-label="Tutup modal">&times;</button>
+      </div>
+      <div id="detail-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      FlipPlay Demo — Praktikum Pemrograman Web Modul 6 (Integrasi Frontend, Dokumentasi &amp; Deployment)
+    </div>
+  </footer>
+
+  <script type="module" src="js/index.js"></script>
+</body>
+</html>

@@ -1,0 +1,646 @@
+{
+  "info": {
+    "_postman_id": "f11pp1ay-m0d6-4d00-9000-000000000006",
+    "name": "FlipPlay API — Modul 6 & UAP",
+    "description": "Postman Collection lengkap siap demo UAP untuk menguji REST API FlipPlay (Health Check, Auth JWT, Konten Publik, Creator Studio CRUD + FormData + Method Spoofing PATCH, serta Error Handling 401/403/422). Semua request sudah dilengkapi test otomatis (hijau PASS).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "creator_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "content_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health Check",
+      "item": [
+        {
+          "name": "API Status (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('API berjalan', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.status).to.eql('running');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "description": "Mengecek apakah server backend Laravel (`php artisan serve`) sudah nyala.",
+            "url": {
+              "raw": "{{base_url}}",
+              "host": ["{{base_url}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Autentikasi (JWT)",
+      "item": [
+        {
+          "name": "Register User Baru (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Token dan role user dikembalikan', function () {",
+                  "  pm.expect(json).to.have.property('token');",
+                  "  pm.expect(json.user.role).to.eql('user');",
+                  "});",
+                  "if (pm.response.code === 201 && json.token) {",
+                  "  pm.collectionVariables.set('user_token', json.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "description": "Mendaftarkan akun baru (role otomatis dipaksa menjadi `user`). Ganti email jika sudah pernah dipakai sebelumnya.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pengguna Postman\",\n  \"email\": \"postman.user@flipplay.test\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login Creator — Dzaki (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Mengembalikan token & role creator', function () {",
+                  "  pm.expect(json).to.have.property('token');",
+                  "  pm.expect(json.user.role).to.eql('creator');",
+                  "});",
+                  "if (pm.response.code === 200 && json.token) {",
+                  "  pm.collectionVariables.set('creator_token', json.token);",
+                  "  pm.collectionVariables.set('token', json.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "description": "Login sebagai Creator (`creator@flipplay.test`). Token JWT otomatis tersimpan ke variabel `creator_token` dan `token`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"creator@flipplay.test\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login User — Rina (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Mengembalikan token & role user', function () {",
+                  "  pm.expect(json).to.have.property('token');",
+                  "  pm.expect(json.user.role).to.eql('user');",
+                  "});",
+                  "if (pm.response.code === 200 && json.token) {",
+                  "  pm.collectionVariables.set('user_token', json.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "description": "Login sebagai User biasa (`user@flipplay.test`). Token tersimpan ke `user_token` (tidak menimpa `creator_token`), dipakai untuk uji 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@flipplay.test\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Me — Profil Aktif (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Profil user tersedia', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('user');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{creator_token}}" }
+            ],
+            "description": "Protected route: menampilkan profil akun dari JWT token yang dikirim di header Authorization.",
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Konten Publik",
+      "item": [
+        {
+          "name": "List Konten Paginated (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Memiliki data & meta pagination', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "  pm.expect(json.meta).to.have.property('current_page');",
+                  "  pm.expect(json.meta).to.have.property('last_page');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "description": "Public route: menampilkan katalog konten FlipPlay lengkap dengan pagination (`meta`). Centang `category` atau `search` untuk filter.",
+            "url": {
+              "raw": "{{base_url}}/contents?page=1&per_page=8",
+              "host": ["{{base_url}}"],
+              "path": ["contents"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "8" },
+                { "key": "category", "value": "Tutorial", "disabled": true },
+                { "key": "search", "value": "Laravel", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail Konten (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Memiliki file_url dari API', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data).to.have.property('file_url');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "description": "Public route: menampilkan detail satu konten FlipPlay dan otomatis menambah views_count.",
+            "url": {
+              "raw": "{{base_url}}/contents/{{content_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["contents", "{{content_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Creator Studio (Protected)",
+      "item": [
+        {
+          "name": "Daftar Konten Saya (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Data array dikembalikan', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{creator_token}}" }
+            ],
+            "description": "Protected route (wajib role creator/admin). Menampilkan daftar konten milik creator yang sedang login.",
+            "url": {
+              "raw": "{{base_url}}/creator/contents?page=1&per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["creator", "contents"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tambah Konten — FormData + Upload (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Memiliki file_url gambar hasil upload', function () {",
+                  "  pm.expect(json.data).to.have.property('file_url');",
+                  "});",
+                  "if (pm.response.code === 201 && json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('content_id', String(json.data.id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{creator_token}}" }
+            ],
+            "description": "PENTING: Di tab Body -> form-data, pilih 1 file gambar (.jpg/.png/.webp maks 2 MB) pada baris `cover_file` sebelum klik Send!",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Demo Upload Postman FlipPlay", "type": "text" },
+                { "key": "category", "value": "Tutorial", "type": "text" },
+                { "key": "media_type", "value": "video", "type": "text" },
+                { "key": "duration", "value": "10:15", "type": "text" },
+                { "key": "description", "value": "Deskripsi contoh konten yang diunggah dari Postman menggunakan form-data.", "type": "text" },
+                { "key": "cover_file", "type": "file", "src": [] }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/contents",
+              "host": ["{{base_url}}"],
+              "path": ["contents"]
+            }
+          }
+        },
+        {
+          "name": "Update Konten — Method Spoofing PATCH (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Judul berhasil diperbarui', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.title).to.eql('Judul Konten Diperbarui');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{creator_token}}" }
+            ],
+            "description": "Menggunakan `POST` + field `_method=PATCH` (method spoofing) agar PHP bisa membaca form-data saat update file. Pastikan `content_id` adalah konten milik Dzaki (jalankan request Tambah Konten dulu).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "_method", "value": "PATCH", "type": "text" },
+                { "key": "title", "value": "Judul Konten Diperbarui", "type": "text" },
+                { "key": "category", "value": "Tutorial", "type": "text" },
+                { "key": "media_type", "value": "video", "type": "text" },
+                { "key": "duration", "value": "12:00", "type": "text" },
+                { "key": "description", "value": "Deskripsi telah diperbarui via method spoofing _method=PATCH.", "type": "text" },
+                { "key": "cover_file", "type": "file", "src": [], "disabled": true }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/contents/{{content_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["contents", "{{content_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Hapus Konten (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{creator_token}}" }
+            ],
+            "description": "Menghapus konten milik creator beserta file cover dari storage. Jalankan setelah menguji Update Konten.",
+            "url": {
+              "raw": "{{base_url}}/contents/{{content_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["contents", "{{content_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Pengujian Error (401, 403, 422)",
+      "item": [
+        {
+          "name": "Login Password Salah (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 401 Unauthorized', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "description": "Uji negatif: memastikan password salah ditolak dengan HTTP 401.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"creator@flipplay.test\",\n  \"password\": \"salahbanget\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Akses /auth/me Tanpa Token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 401 Unauthorized', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "description": "Uji negatif: memastikan protected route menolak request tanpa JWT token (401).",
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "User Akses Creator Studio (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 403 Forbidden', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{user_token}}" }
+            ],
+            "description": "Uji RBAC: jalankan 'Login User — Rina (200)' dulu agar `user_token` terisi, lalu kirim request ini untuk membuktikan backend menolak dengan 403.",
+            "url": {
+              "raw": "{{base_url}}/creator/contents",
+              "host": ["{{base_url}}"],
+              "path": ["creator", "contents"]
+            }
+          }
+        },
+        {
+          "name": "Tambah Konten Form Kosong (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 422 Unprocessable Content', function () {",
+                  "  pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Mengembalikan object errors per field', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('errors');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{creator_token}}" }
+            ],
+            "description": "Uji validasi: mengirim body kosong ke POST /api/contents untuk membuktikan backend mengembalikan HTTP 422 beserta errors per field.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contents",
+              "host": ["{{base_url}}"],
+              "path": ["contents"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Logout (Blacklist Token)",
+      "item": [
+        {
+          "name": "Logout Creator (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('creator_token', '');",
+                  "  pm.collectionVariables.set('token', '');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{creator_token}}" }
+            ],
+            "description": "Jalankan paling akhir! Menghapus/mem-blacklist token creator di server dan mengosongkan variabel `creator_token`.",
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
